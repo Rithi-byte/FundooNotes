@@ -17,9 +17,25 @@ spring:
     hibernate:
       ddl-auto: update
     open-in-view: false
+  cache:
+    # simple = in memory. The redis profile switches this to redis
+    type: simple
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      repositories:
+        enabled: false
 
 jwt:
   secret:
     key: ${JWT_SECRET:ZnVuZG9vLW5vdGVzLWp3dC1zZWNyZXQta2V5LW9ubHktZm9yLWxlYXJuaW5nLXByb2plY3Rz}
   expiration:
     ms: 86400000
+
+fundoo:
+  # Where OTPs, verification tokens and the logout blacklist are kept: memory or redis
+  store: memory
+  # Used to build the account verification link
+  app-url: ${APP_URL:http://localhost:8080}
+  otp-expiry-minutes: 10

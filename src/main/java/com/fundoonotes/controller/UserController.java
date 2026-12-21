@@ -15,6 +15,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.fundoonotes.dto.request.ForgotPasswordRequestDto;
+import com.fundoonotes.dto.request.ResetPasswordRequestDto;
+import com.fundoonotes.dto.response.MessageResponseDto;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/users")
@@ -43,5 +47,26 @@ public class UserController {
     @GetMapping("/profile")
     public ResponseEntity<UserResponseDto> getProfile(@RequestHeader("Authorization") String token) {
         return ResponseEntity.ok(userService.getProfile(tokenUtil.getUserId(token)));
+    }
+
+    // Link from the verification email
+    @GetMapping("/verify")
+    public ResponseEntity<MessageResponseDto> verify(@RequestParam("token") String verificationToken) {
+        return ResponseEntity.ok(userService.verifyAccount(verificationToken));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<MessageResponseDto> forgotPassword(@Valid @RequestBody ForgotPasswordRequestDto requestDto) {
+        return ResponseEntity.ok(userService.forgotPassword(requestDto.getEmail()));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<MessageResponseDto> resetPassword(@Valid @RequestBody ResetPasswordRequestDto requestDto) {
+        return ResponseEntity.ok(userService.resetPassword(requestDto));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<MessageResponseDto> logout(@RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(userService.logout(token));
     }
 }
