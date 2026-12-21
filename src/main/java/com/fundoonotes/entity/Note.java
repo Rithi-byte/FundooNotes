@@ -51,6 +51,9 @@ public class Note {
     // Date and time to remind the user, or null
     private LocalDateTime reminder;
 
+    // True once the reminder notification was sent
+    private boolean reminderSent;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 
