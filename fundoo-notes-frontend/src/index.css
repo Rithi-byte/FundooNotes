@@ -58,3 +58,82 @@ textarea {
   font-size: 20px;
   font-weight: 500;
 }
+
+.auth-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: #5f6368;
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  color: #202124;
+}
+
+.auth-card input:focus {
+  outline: 2px solid #1a73e8;
+  border-color: transparent;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+}
+
+.primary {
+  background: #1a73e8;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 16px;
+  font-weight: 500;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth-links {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.auth-links a {
+  color: #1a73e8;
+  text-decoration: none;
+}
+
+.error {
+  color: #d93025;
+  font-size: 14px;
+  margin: 0;
+}
+
+.field-error {
+  color: #d93025;
+  font-size: 12px;
+}
+
+.success {
+  color: #188038;
+  background: #e6f4ea;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  margin: 0;
+}
+
+.hint {
+  color: #5f6368;
+  font-size: 14px;
+  margin: 0;
+}
