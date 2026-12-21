@@ -15,8 +15,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.fundoonotes.exception.BadRequestException;
+import lombok.extern.slf4j.Slf4j;
 
 // Business rules for notes. Every method works only on the notes of the given user
+@Slf4j
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -33,12 +35,14 @@ public class NoteServiceImpl implements NoteService {
         copy(requestDto, note);
         note.setUser(user);
         Note savedNote = noteRepository.save(note);
+        log.info("Note {} created by user {}", savedNote.getId(), userId);
         return NoteMapper.toResponse(savedNote);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<NoteResponseDto> getAllNotes(Long userId) {
+        log.debug("Loading notes of user {} from the database", userId);
         return toResponses(noteRepository.findByUserIdAndArchivedFalseAndTrashedFalseOrderByPinnedDescUpdatedAtDesc(userId));
     }
 
@@ -55,6 +59,7 @@ public class NoteServiceImpl implements NoteService {
             throw new BadRequestException("Restore the note from the trash before editing it");
         }
         copy(requestDto, note);
+        log.info("Note {} updated", noteId);
         return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
     }
 
@@ -66,6 +71,7 @@ public class NoteServiceImpl implements NoteService {
             throw new BadRequestException("Move the note to the trash before deleting it forever");
         }
         noteRepository.delete(note);
+        log.info("Note {} deleted forever", noteId);
     }
 
     // Pin or unpin. A pinned note is shown first
@@ -77,6 +83,7 @@ public class NoteServiceImpl implements NoteService {
             // Pinning an archived note brings it back to the main page
             note.setArchived(false);
         }
+        log.info("Note {} pinned: {}", noteId, note.isPinned());
         return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
     }
 
@@ -88,6 +95,7 @@ public class NoteServiceImpl implements NoteService {
         if (note.isArchived()) {
             note.setPinned(false);
         }
+        log.info("Note {} archived: {}", noteId, note.isArchived());
         return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
     }
 
@@ -99,6 +107,7 @@ public class NoteServiceImpl implements NoteService {
         }
         note.setTrashed(true);
         note.setPinned(false);
+        log.info("Note {} moved to the trash", noteId);
         return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
     }
 
@@ -109,6 +118,7 @@ public class NoteServiceImpl implements NoteService {
             throw new BadRequestException("Note is not in the trash");
         }
         note.setTrashed(false);
+        log.info("Note {} restored from the trash", noteId);
         return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
     }
 

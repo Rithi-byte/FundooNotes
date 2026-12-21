@@ -9,3 +9,10 @@ spring:
   h2:
     console:
       enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.fundoonotes: INFO
+  file:
+    name: logs/fundoo-notes.log
