@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import EditNoteModal from './EditNoteModal';
 import NoteEditor from './NoteEditor';
 import NoteList from './NoteList';
@@ -11,6 +12,7 @@ import * as noteService from '../services/noteService';
 // mode is "active" (normal notes) or "trash"
 function NotesView({ title, load, mode = 'active', showEditor = false, emptyText }) {
   const { notes, loading, error, reload } = useNotes(load);
+  const { labels = [], reloadLabels } = useOutletContext() || {};
   const [editing, setEditing] = useState(null);
   const [toast, setToast] = useState({ message: '', error: false });
   const timer = useRef();
@@ -47,6 +49,12 @@ function NotesView({ title, load, mode = 'active', showEditor = false, emptyText
         run(() => noteService.deleteForever(id), 'Note deleted forever');
       }
     },
+    onSetReminder: (id, value) => run(() => noteService.setReminder(id, value), 'Reminder saved'),
+    onRemoveReminder: (id) => run(() => noteService.removeReminder(id), 'Reminder removed'),
+    onToggleLabel: (note, labelId) => {
+      const has = note.labels?.some((label) => label.id === labelId);
+      return run(() => (has ? noteService.removeLabelFromNote(note.id, labelId) : noteService.addLabelToNote(note.id, labelId)));
+    },
   };
 
   const handleCreate = (note) => run(() => noteService.createNote(note), 'Note saved');
@@ -58,7 +66,9 @@ function NotesView({ title, load, mode = 'active', showEditor = false, emptyText
       {showEditor && <NoteEditor onSave={handleCreate} />}
       {loading && <p className="empty">Loading...</p>}
       {!loading && error && <p className="error">{error}</p>}
-      {!loading && !error && <NoteList notes={notes} mode={mode} actions={actions} emptyText={emptyText} />}
+      {!loading && !error && (
+        <NoteList notes={notes} mode={mode} labels={labels} actions={actions} emptyText={emptyText} />
+      )}
       {editing && <EditNoteModal note={editing} onSave={handleUpdate} onClose={() => setEditing(null)} />}
       <Toast message={toast.message} error={toast.error} onClose={() => setToast({ message: '', error: false })} />
     </div>

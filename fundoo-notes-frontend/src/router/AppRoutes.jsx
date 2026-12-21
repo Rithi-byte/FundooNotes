@@ -8,6 +8,9 @@ import Layout from '../components/Layout';
 import DashboardPage from '../pages/DashboardPage';
 import ArchivePage from '../pages/ArchivePage';
 import TrashPage from '../pages/TrashPage';
+import ReminderPage from '../pages/ReminderPage';
+import LabelPage from '../pages/LabelPage';
+import SearchPage from '../pages/SearchPage';
 
 // Which page is shown for which URL
 function AppRoutes() {
@@ -24,6 +27,9 @@ function AppRoutes() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/archive" element={<ArchivePage />} />
         <Route path="/trash" element={<TrashPage />} />
+        <Route path="/reminders" element={<ReminderPage />} />
+        <Route path="/labels/:labelId" element={<LabelPage />} />
+        <Route path="/search" element={<SearchPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
