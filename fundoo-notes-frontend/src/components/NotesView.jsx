@@ -41,6 +41,12 @@ function NotesView({ title, load, mode = 'active', showEditor = false, emptyText
     onPin: (id) => run(() => noteService.pinNote(id)),
     onArchive: (id) => run(() => noteService.archiveNote(id), 'Note archive state changed'),
     onTrash: (id) => run(() => noteService.moveToTrash(id), 'Note moved to trash'),
+    onRestore: (id) => run(() => noteService.restoreNote(id), 'Note restored'),
+    onDeleteForever: (id) => {
+      if (window.confirm('Delete this note forever? This cannot be undone.')) {
+        run(() => noteService.deleteForever(id), 'Note deleted forever');
+      }
+    },
   };
 
   const handleCreate = (note) => run(() => noteService.createNote(note), 'Note saved');

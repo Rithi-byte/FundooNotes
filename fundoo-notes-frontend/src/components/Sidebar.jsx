@@ -7,6 +7,8 @@ function Sidebar({ open }) {
   return (
     <nav className={open ? 'sidebar' : 'sidebar closed'}>
       <NavLink to="/dashboard" className={link}>&#128161; <span>Notes</span></NavLink>
+      <NavLink to="/archive" className={link}>&#128230; <span>Archive</span></NavLink>
+      <NavLink to="/trash" className={link}>&#128465; <span>Trash</span></NavLink>
     </nav>
   );
 }
