@@ -16,4 +16,8 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
 
     // Notes on the main page: pinned first, newest first
     List<Note> findByUserIdAndArchivedFalseAndTrashedFalseOrderByPinnedDescUpdatedAtDesc(Long userId);
+
+    List<Note> findByUserIdAndArchivedTrueAndTrashedFalseOrderByUpdatedAtDesc(Long userId);
+
+    List<Note> findByUserIdAndTrashedTrueOrderByUpdatedAtDesc(Long userId);
 }

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 // Every call needs the header Authorization: Bearer <token>
 @RestController
@@ -44,6 +45,16 @@ public class NoteController {
         return ResponseEntity.ok(noteService.getAllNotes(tokenUtil.getUserId(token)));
     }
 
+    @GetMapping("/archived")
+    public ResponseEntity<List<NoteResponseDto>> getArchivedNotes(@RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.getArchivedNotes(tokenUtil.getUserId(token)));
+    }
+
+    @GetMapping("/trash")
+    public ResponseEntity<List<NoteResponseDto>> getTrashedNotes(@RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.getTrashedNotes(tokenUtil.getUserId(token)));
+    }
+
     @GetMapping("/{noteId}")
     public ResponseEntity<NoteResponseDto> getNoteById(@PathVariable Long noteId,
                                                        @RequestHeader("Authorization") String token) {
@@ -62,5 +73,32 @@ public class NoteController {
                                                          @RequestHeader("Authorization") String token) {
         noteService.deleteNote(tokenUtil.getUserId(token), noteId);
         return ResponseEntity.ok(new MessageResponseDto("Note deleted successfully"));
+    }
+
+    /*
+    Add patch endpoints for pin, archive, and trash state changes.
+    */
+    @PatchMapping("/{noteId}/pin")
+    public ResponseEntity<NoteResponseDto> pinNote(@PathVariable Long noteId,
+                                                   @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.pinNote(tokenUtil.getUserId(token), noteId));
+    }
+
+    @PatchMapping("/{noteId}/archive")
+    public ResponseEntity<NoteResponseDto> archiveNote(@PathVariable Long noteId,
+                                                       @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.archiveNote(tokenUtil.getUserId(token), noteId));
+    }
+
+    @PatchMapping("/{noteId}/trash")
+    public ResponseEntity<NoteResponseDto> trashNote(@PathVariable Long noteId,
+                                                     @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.trashNote(tokenUtil.getUserId(token), noteId));
+    }
+
+    @PatchMapping("/{noteId}/restore")
+    public ResponseEntity<NoteResponseDto> restoreNote(@PathVariable Long noteId,
+                                                       @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.restoreNote(tokenUtil.getUserId(token), noteId));
     }
 }

@@ -14,6 +14,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.fundoonotes.exception.BadRequestException;
 
 // Business rules for notes. Every method works only on the notes of the given user
 @Service
@@ -50,6 +51,9 @@ public class NoteServiceImpl implements NoteService {
     @Override
     public NoteResponseDto updateNote(Long userId, Long noteId, NoteRequestDto requestDto) {
         Note note = findNote(userId, noteId);
+        if (note.isTrashed()) {
+            throw new BadRequestException("Restore the note from the trash before editing it");
+        }
         copy(requestDto, note);
         return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
     }
@@ -57,12 +61,81 @@ public class NoteServiceImpl implements NoteService {
     @Override
     public void deleteNote(Long userId, Long noteId) {
         Note note = findNote(userId, noteId);
+        // Like Google Keep: a note is deleted forever only from the trash
+        if (!note.isTrashed()) {
+            throw new BadRequestException("Move the note to the trash before deleting it forever");
+        }
         noteRepository.delete(note);
+    }
+
+    // Pin or unpin. A pinned note is shown first
+    @Override
+    public NoteResponseDto pinNote(Long userId, Long noteId) {
+        Note note = findActiveOrArchived(userId, noteId);
+        note.setPinned(!note.isPinned());
+        if (note.isPinned()) {
+            // Pinning an archived note brings it back to the main page
+            note.setArchived(false);
+        }
+        return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
+    }
+
+    // Archive or unarchive
+    @Override
+    public NoteResponseDto archiveNote(Long userId, Long noteId) {
+        Note note = findActiveOrArchived(userId, noteId);
+        note.setArchived(!note.isArchived());
+        if (note.isArchived()) {
+            note.setPinned(false);
+        }
+        return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
+    }
+
+    @Override
+    public NoteResponseDto trashNote(Long userId, Long noteId) {
+        Note note = findNote(userId, noteId);
+        if (note.isTrashed()) {
+            throw new BadRequestException("Note is already in the trash");
+        }
+        note.setTrashed(true);
+        note.setPinned(false);
+        return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
+    }
+
+    @Override
+    public NoteResponseDto restoreNote(Long userId, Long noteId) {
+        Note note = findNote(userId, noteId);
+        if (!note.isTrashed()) {
+            throw new BadRequestException("Note is not in the trash");
+        }
+        note.setTrashed(false);
+        return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NoteResponseDto> getArchivedNotes(Long userId) {
+        return toResponses(noteRepository.findByUserIdAndArchivedTrueAndTrashedFalseOrderByUpdatedAtDesc(userId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NoteResponseDto> getTrashedNotes(Long userId) {
+        return toResponses(noteRepository.findByUserIdAndTrashedTrueOrderByUpdatedAtDesc(userId));
     }
 
     private Note findNote(Long userId, Long noteId) {
         return noteRepository.findByIdAndUserId(noteId, userId)
                 .orElseThrow(() -> new NoteNotFoundException("Note not found with id: " + noteId));
+    }
+
+    // Pin and archive are not allowed for notes in the trash
+    private Note findActiveOrArchived(Long userId, Long noteId) {
+        Note note = findNote(userId, noteId);
+        if (note.isTrashed()) {
+            throw new BadRequestException("Restore the note from the trash first");
+        }
+        return note;
     }
 
     private void copy(NoteRequestDto requestDto, Note note) {
