@@ -31,7 +31,7 @@ function LoginPage() {
       const response = await loginUser(formData);
       const { token, firstName, email } = response.data;
       saveAuth(token, firstName, email);
-      navigate('/home', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(errorMessage(err, 'Invalid credentials'));
     } finally {

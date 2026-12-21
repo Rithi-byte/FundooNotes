@@ -4,7 +4,8 @@ import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
 import ForgotPasswordPage from '../pages/ForgotPasswordPage';
 import ResetPasswordPage from '../pages/ResetPasswordPage';
-import HomePage from '../pages/HomePage';
+import Layout from '../components/Layout';
+import DashboardPage from '../pages/DashboardPage';
 
 // Which page is shown for which URL
 function AppRoutes() {
@@ -16,9 +17,11 @@ function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-      {/* Only after login */}
-      <Route path="/home" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
-      <Route path="*" element={<Navigate to="/home" replace />} />
+      {/* Only after login; Layout shows the navbar and sidebar around each page */}
+      <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+        <Route path="/dashboard" element={<DashboardPage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }
