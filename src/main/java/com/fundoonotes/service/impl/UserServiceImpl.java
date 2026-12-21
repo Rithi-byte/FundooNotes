@@ -14,7 +14,9 @@ import com.fundoonotes.util.TokenUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -36,6 +38,7 @@ public class UserServiceImpl implements UserService {
         // Encode the password before storing it
         user.setPassword(passwordEncoder.encode(requestDto.getPassword()));
         User savedUser = userRepository.save(user);
+        log.info("User registered with id {}", savedUser.getId());
         return mapToUserResponse(savedUser);
     }
 
@@ -45,9 +48,11 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
         // Compare the typed password with the stored hash
         if (!passwordEncoder.matches(requestDto.getPassword(), user.getPassword())) {
+            log.warn("Wrong password for user {}", user.getId());
             throw new InvalidCredentialsException("Invalid credentials");
         }
         String token = tokenUtil.generateToken(user.getId());
+        log.info("User {} logged in", user.getId());
         return new LoginResponseDto(token, "Login successful", user.getEmail(), user.getFirstName());
     }
 
