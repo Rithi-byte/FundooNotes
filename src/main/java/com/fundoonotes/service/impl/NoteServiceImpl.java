@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import com.fundoonotes.entity.Label;
 import com.fundoonotes.exception.LabelNotFoundException;
 import com.fundoonotes.repository.LabelRepository;
+import com.fundoonotes.dto.request.ReminderRequestDto;
 
 // Business rules for notes. Every method works only on the notes of the given user
 @Slf4j
@@ -155,6 +156,41 @@ public class NoteServiceImpl implements NoteService {
         }
         log.info("Label {} removed from note {}", labelId, noteId);
         return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NoteResponseDto> searchNotes(Long userId, String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            throw new BadRequestException("Keyword is required");
+        }
+        return toResponses(noteRepository.searchNotes(userId, keyword.trim()));
+    }
+
+    @Override
+    public NoteResponseDto setReminder(Long userId, Long noteId, ReminderRequestDto requestDto) {
+        Note note = findNote(userId, noteId);
+        if (note.isTrashed()) {
+            throw new BadRequestException("Restore the note from the trash before setting a reminder");
+        }
+        note.setReminder(requestDto.getReminder());
+        Note savedNote = noteRepository.saveAndFlush(note);
+        log.info("Reminder for note {} set to {}", noteId, requestDto.getReminder());
+        return NoteMapper.toResponse(savedNote);
+    }
+
+    @Override
+    public NoteResponseDto removeReminder(Long userId, Long noteId) {
+        Note note = findNote(userId, noteId);
+        note.setReminder(null);
+        log.info("Reminder for note {} removed", noteId);
+        return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NoteResponseDto> getReminderNotes(Long userId) {
+        return toResponses(noteRepository.findByUserIdAndReminderIsNotNullAndTrashedFalseOrderByReminderAsc(userId));
     }
 
     private Note findNote(Long userId, Long noteId) {

@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PatchMapping;
+import com.fundoonotes.dto.request.ReminderRequestDto;
+import org.springframework.web.bind.annotation.RequestParam;
 
 // Every call needs the header Authorization: Bearer <token>
 @RestController
@@ -53,6 +55,18 @@ public class NoteController {
     @GetMapping("/trash")
     public ResponseEntity<List<NoteResponseDto>> getTrashedNotes(@RequestHeader("Authorization") String token) {
         return ResponseEntity.ok(noteService.getTrashedNotes(tokenUtil.getUserId(token)));
+    }
+
+    // GET /api/notes/search?keyword=shopping
+    @GetMapping("/search")
+    public ResponseEntity<List<NoteResponseDto>> searchNotes(@RequestParam("keyword") String keyword,
+                                                             @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.searchNotes(tokenUtil.getUserId(token), keyword));
+    }
+
+    @GetMapping("/reminders")
+    public ResponseEntity<List<NoteResponseDto>> getReminderNotes(@RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.getReminderNotes(tokenUtil.getUserId(token)));
     }
 
     @GetMapping("/{noteId}")
@@ -112,5 +126,18 @@ public class NoteController {
     public ResponseEntity<NoteResponseDto> removeLabel(@PathVariable Long noteId, @PathVariable Long labelId,
                                                        @RequestHeader("Authorization") String token) {
         return ResponseEntity.ok(noteService.removeLabel(tokenUtil.getUserId(token), noteId, labelId));
+    }
+
+    @PatchMapping("/{noteId}/reminder")
+    public ResponseEntity<NoteResponseDto> setReminder(@PathVariable Long noteId,
+                                                       @Valid @RequestBody ReminderRequestDto requestDto,
+                                                       @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.setReminder(tokenUtil.getUserId(token), noteId, requestDto));
+    }
+
+    @DeleteMapping("/{noteId}/reminder")
+    public ResponseEntity<NoteResponseDto> removeReminder(@PathVariable Long noteId,
+                                                          @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.removeReminder(tokenUtil.getUserId(token), noteId));
     }
 }

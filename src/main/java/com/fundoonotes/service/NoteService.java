@@ -3,6 +3,7 @@ package com.fundoonotes.service;
 import com.fundoonotes.dto.request.NoteRequestDto;
 import com.fundoonotes.dto.response.NoteResponseDto;
 import java.util.List;
+import com.fundoonotes.dto.request.ReminderRequestDto;
 
 public interface NoteService {
 
@@ -32,4 +33,12 @@ public interface NoteService {
     NoteResponseDto addLabel(Long userId, Long noteId, Long labelId);
 
     NoteResponseDto removeLabel(Long userId, Long noteId, Long labelId);
+
+    List<NoteResponseDto> searchNotes(Long userId, String keyword);
+
+    NoteResponseDto setReminder(Long userId, Long noteId, ReminderRequestDto requestDto);
+
+    NoteResponseDto removeReminder(Long userId, Long noteId);
+
+    List<NoteResponseDto> getReminderNotes(Long userId);
 }

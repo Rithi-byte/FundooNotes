@@ -48,6 +48,9 @@ public class Note {
     private boolean archived;
     private boolean trashed;
 
+    // Date and time to remind the user, or null
+    private LocalDateTime reminder;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 
