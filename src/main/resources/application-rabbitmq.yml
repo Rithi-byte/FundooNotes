@@ -1,0 +1,5 @@
+# Use RabbitMQ for reminder events: run with --spring.profiles.active=dev,rabbitmq
+# RabbitMQ must be running on RABBITMQ_HOST (default localhost:5672, user guest)
+fundoo:
+  messaging:
+    reminder-broker: rabbitmq

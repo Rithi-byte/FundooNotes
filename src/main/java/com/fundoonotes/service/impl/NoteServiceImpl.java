@@ -22,6 +22,8 @@ import com.fundoonotes.repository.LabelRepository;
 import com.fundoonotes.dto.request.ReminderRequestDto;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import com.fundoonotes.messaging.ReminderEvent;
+import com.fundoonotes.messaging.ReminderEventPublisher;
 
 // Business rules for notes. Every method works only on the notes of the given user
 @Slf4j
@@ -33,6 +35,7 @@ public class NoteServiceImpl implements NoteService {
     private final NoteRepository noteRepository;
     private final UserRepository userRepository;
     private final LabelRepository labelRepository;
+    private final ReminderEventPublisher reminderEventPublisher;
 
     @Override
     @CacheEvict(value = "notes", key = "#userId")      // the cached list is now old
@@ -187,8 +190,11 @@ public class NoteServiceImpl implements NoteService {
             throw new BadRequestException("Restore the note from the trash before setting a reminder");
         }
         note.setReminder(requestDto.getReminder());
+        note.setReminderSent(false);
         Note savedNote = noteRepository.saveAndFlush(note);
         log.info("Reminder for note {} set to {}", noteId, requestDto.getReminder());
+        // The reminder service is told in the background
+        reminderEventPublisher.publish(ReminderEvent.of(savedNote, ReminderEvent.CREATED));
         return NoteMapper.toResponse(savedNote);
     }
 

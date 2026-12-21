@@ -46,4 +46,10 @@ public class InMemoryKeyValueStore implements KeyValueStore {
     public void delete(String key) {
         entries.remove(key);
     }
+
+    // Removes expired entries every 10 minutes so the map does not grow forever
+    @Scheduled(fixedDelay = 600_000)
+    public void removeExpired() {
+        entries.entrySet().removeIf(e -> e.getValue().expired());
+    }
 }
