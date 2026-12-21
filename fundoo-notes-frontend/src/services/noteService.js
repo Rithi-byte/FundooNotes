@@ -16,3 +16,11 @@ export const pinNote = (noteId) => apiClient.patch(`/api/notes/${noteId}/pin`);
 export const archiveNote = (noteId) => apiClient.patch(`/api/notes/${noteId}/archive`);
 
 export const moveToTrash = (noteId) => apiClient.patch(`/api/notes/${noteId}/trash`);
+
+export const getArchivedNotes = () => apiClient.get('/api/notes/archived');
+
+export const getTrashedNotes = () => apiClient.get('/api/notes/trash');
+
+export const restoreNote = (noteId) => apiClient.patch(`/api/notes/${noteId}/restore`);
+
+export const deleteForever = (noteId) => apiClient.delete(`/api/notes/${noteId}`);
