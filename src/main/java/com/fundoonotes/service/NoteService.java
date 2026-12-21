@@ -1,0 +1,19 @@
+package com.fundoonotes.service;
+
+import com.fundoonotes.dto.request.NoteRequestDto;
+import com.fundoonotes.dto.response.NoteResponseDto;
+import java.util.List;
+
+public interface NoteService {
+
+    NoteResponseDto createNote(Long userId, NoteRequestDto requestDto);
+
+    // Notes that are not archived and not in the trash
+    List<NoteResponseDto> getAllNotes(Long userId);
+
+    NoteResponseDto getNoteById(Long userId, Long noteId);
+
+    NoteResponseDto updateNote(Long userId, Long noteId, NoteRequestDto requestDto);
+
+    void deleteNote(Long userId, Long noteId);
+}
