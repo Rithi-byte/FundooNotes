@@ -26,6 +26,13 @@ spring:
       port: ${REDIS_PORT:6379}
       repositories:
         enabled: false
+  artemis:
+    # JMS broker that runs inside the application, nothing to install
+    mode: embedded
+    embedded:
+      persistent: false
+  # To send real emails, set spring.mail.host, port, username and password
+  # (for example with MAIL_HOST style environment variables). Without them emails are written to the log.
 
 jwt:
   secret:

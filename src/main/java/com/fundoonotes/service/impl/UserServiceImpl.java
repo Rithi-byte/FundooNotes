@@ -23,6 +23,8 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import com.fundoonotes.messaging.EmailEvent;
+import com.fundoonotes.messaging.NotificationProducer;
 
 @Slf4j
 @Service
@@ -37,6 +39,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final TokenUtil tokenUtil;
     private final KeyValueStore keyValueStore;
+    private final NotificationProducer notificationProducer;
 
     @Value("${fundoo.app-url}")
     private String appUrl;
@@ -63,7 +66,9 @@ public class UserServiceImpl implements UserService {
         String verificationToken = UUID.randomUUID().toString();
         keyValueStore.save(VERIFY_PREFIX + verificationToken, String.valueOf(savedUser.getId()), Duration.ofHours(24));
         String link = appUrl + "/api/users/verify?token=" + verificationToken;
-        log.info("Verification link for {}: {}", email, link);
+        // Sent in the background through the JMS queue
+        notificationProducer.sendEmail(new EmailEvent(email, "Verify your Fundoo Notes account",
+                "Hi " + savedUser.getFirstName() + ",\nOpen this link to verify your account: " + link));
         return mapToUserResponse(savedUser);
     }
 
@@ -108,7 +113,8 @@ public class UserServiceImpl implements UserService {
         // 6 digit OTP kept for a few minutes only
         String otp = String.format("%06d", RANDOM.nextInt(1_000_000));
         keyValueStore.save(OTP_PREFIX + user.getEmail(), otp, Duration.ofMinutes(otpExpiryMinutes));
-        log.info("Password reset OTP for {}: {}", user.getEmail(), otp);
+        notificationProducer.sendEmail(new EmailEvent(user.getEmail(), "Fundoo Notes password reset",
+                "Your OTP is " + otp + ". It is valid for " + otpExpiryMinutes + " minutes."));
         return new MessageResponseDto("OTP sent to your email");
     }
 
