@@ -1,0 +1,11 @@
+# Production: the database must come from DB_URL, DB_USERNAME and DB_PASSWORD
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    show-sql: false
+  h2:
+    console:
+      enabled: false

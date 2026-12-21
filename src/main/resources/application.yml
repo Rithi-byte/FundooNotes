@@ -1,0 +1,25 @@
+# Settings shared by every profile
+server:
+  port: 8080
+
+spring:
+  application:
+    name: fundoo-notes
+  profiles:
+    # dev is used unless another profile is chosen, e.g. --spring.profiles.active=prod
+    active: dev
+  datasource:
+    # H2 in memory by default. Set DB_URL, DB_USERNAME and DB_PASSWORD to use another database
+    url: ${DB_URL:jdbc:h2:mem:fundoo_notes}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+jwt:
+  secret:
+    key: ${JWT_SECRET:ZnVuZG9vLW5vdGVzLWp3dC1zZWNyZXQta2V5LW9ubHktZm9yLWxlYXJuaW5nLXByb2plY3Rz}
+  expiration:
+    ms: 86400000

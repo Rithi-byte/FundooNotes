@@ -1,0 +1,7 @@
+# Development: SQL in the log, H2 console at /h2-console
+spring:
+  jpa:
+    show-sql: true
+  h2:
+    console:
+      enabled: true
