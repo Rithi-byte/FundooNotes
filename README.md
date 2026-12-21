@@ -99,5 +99,14 @@ npm run dev
 Open http://localhost:5173. To use another backend address, copy `.env.example` to `.env` and change VITE_API_URL.
 
 ## Notes
-- Without the redis or rabbitmq profile the app uses the in-memory store and the embedded JMS broker. The Redis and RabbitMQ code has not been run against a real Redis or RabbitMQ server; with the rabbitmq profile and no server, reminders still work and a warning is logged.
+- Without the redis or rabbitmq profile the app uses the in-memory store and the embedded JMS broker, so nothing has to be installed.
+- The mysql, redis and rabbitmq profiles were tested against real MySQL 8.4, Redis 7 and RabbitMQ 3 servers, alone and all together.
+- With the rabbitmq profile and no RabbitMQ server, the app still starts and a warning is logged for each reminder event.
+
+Quick way to run the servers with Docker:
+```
+docker run -d --name fundoo-mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=your_password mysql:8.4
+docker run -d --name fundoo-redis -p 6379:6379 redis:7-alpine
+docker run -d --name fundoo-rabbit -p 5672:5672 -p 15672:15672 rabbitmq:3-management-alpine
+```
 - Spring Cloud and note attachments are not part of this project.
