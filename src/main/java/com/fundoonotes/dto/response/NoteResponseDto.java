@@ -19,6 +19,7 @@ public class NoteResponseDto {
     private boolean pinned;
     private boolean archived;
     private boolean trashed;
+    private LocalDateTime reminder;
     private List<LabelResponseDto> labels;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

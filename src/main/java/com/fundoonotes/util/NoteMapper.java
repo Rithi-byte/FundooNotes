@@ -22,6 +22,7 @@ public final class NoteMapper {
                 .pinned(note.isPinned())
                 .archived(note.isArchived())
                 .trashed(note.isTrashed())
+                .reminder(note.getReminder())
                 .labels(note.getLabels().stream()
                         .map(label -> new LabelResponseDto(label.getId(), label.getName()))
                         .sorted(Comparator.comparing(LabelResponseDto::getName, String.CASE_INSENSITIVE_ORDER))
