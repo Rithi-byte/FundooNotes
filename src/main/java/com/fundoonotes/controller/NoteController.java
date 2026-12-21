@@ -101,4 +101,16 @@ public class NoteController {
                                                        @RequestHeader("Authorization") String token) {
         return ResponseEntity.ok(noteService.restoreNote(tokenUtil.getUserId(token), noteId));
     }
+
+    @PostMapping("/{noteId}/labels/{labelId}")
+    public ResponseEntity<NoteResponseDto> addLabel(@PathVariable Long noteId, @PathVariable Long labelId,
+                                                    @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.addLabel(tokenUtil.getUserId(token), noteId, labelId));
+    }
+
+    @DeleteMapping("/{noteId}/labels/{labelId}")
+    public ResponseEntity<NoteResponseDto> removeLabel(@PathVariable Long noteId, @PathVariable Long labelId,
+                                                       @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(noteService.removeLabel(tokenUtil.getUserId(token), noteId, labelId));
+    }
 }

@@ -28,4 +28,8 @@ public interface NoteService {
     List<NoteResponseDto> getArchivedNotes(Long userId);
 
     List<NoteResponseDto> getTrashedNotes(Long userId);
+
+    NoteResponseDto addLabel(Long userId, Long noteId, Long labelId);
+
+    NoteResponseDto removeLabel(Long userId, Long noteId, Long labelId);
 }

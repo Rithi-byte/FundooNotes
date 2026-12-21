@@ -16,6 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.fundoonotes.exception.BadRequestException;
 import lombok.extern.slf4j.Slf4j;
+import com.fundoonotes.entity.Label;
+import com.fundoonotes.exception.LabelNotFoundException;
+import com.fundoonotes.repository.LabelRepository;
 
 // Business rules for notes. Every method works only on the notes of the given user
 @Slf4j
@@ -26,6 +29,7 @@ public class NoteServiceImpl implements NoteService {
 
     private final NoteRepository noteRepository;
     private final UserRepository userRepository;
+    private final LabelRepository labelRepository;
 
     @Override
     public NoteResponseDto createNote(Long userId, NoteRequestDto requestDto) {
@@ -134,6 +138,25 @@ public class NoteServiceImpl implements NoteService {
         return toResponses(noteRepository.findByUserIdAndTrashedTrueOrderByUpdatedAtDesc(userId));
     }
 
+    @Override
+    public NoteResponseDto addLabel(Long userId, Long noteId, Long labelId) {
+        Note note = findNote(userId, noteId);
+        note.getLabels().add(findLabel(userId, labelId));
+        log.info("Label {} added to note {}", labelId, noteId);
+        return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
+    }
+
+    @Override
+    public NoteResponseDto removeLabel(Long userId, Long noteId, Long labelId) {
+        Note note = findNote(userId, noteId);
+        Label label = findLabel(userId, labelId);
+        if (!note.getLabels().remove(label)) {
+            throw new BadRequestException("The note does not have this label");
+        }
+        log.info("Label {} removed from note {}", labelId, noteId);
+        return NoteMapper.toResponse(noteRepository.saveAndFlush(note));
+    }
+
     private Note findNote(Long userId, Long noteId) {
         return noteRepository.findByIdAndUserId(noteId, userId)
                 .orElseThrow(() -> new NoteNotFoundException("Note not found with id: " + noteId));
@@ -146,6 +169,11 @@ public class NoteServiceImpl implements NoteService {
             throw new BadRequestException("Restore the note from the trash first");
         }
         return note;
+    }
+
+    private Label findLabel(Long userId, Long labelId) {
+        return labelRepository.findByIdAndUserId(labelId, userId)
+                .orElseThrow(() -> new LabelNotFoundException("Label not found with id: " + labelId));
     }
 
     private void copy(NoteRequestDto requestDto, Note note) {

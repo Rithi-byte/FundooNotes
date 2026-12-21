@@ -20,4 +20,8 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
     List<Note> findByUserIdAndArchivedTrueAndTrashedFalseOrderByUpdatedAtDesc(Long userId);
 
     List<Note> findByUserIdAndTrashedTrueOrderByUpdatedAtDesc(Long userId);
+
+    List<Note> findByUserIdAndLabelsIdAndTrashedFalseOrderByPinnedDescUpdatedAtDesc(Long userId, Long labelId);
+
+    List<Note> findByLabelsId(Long labelId);
 }
