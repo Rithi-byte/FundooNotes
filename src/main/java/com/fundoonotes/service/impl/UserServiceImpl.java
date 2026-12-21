@@ -15,15 +15,34 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
+import com.fundoonotes.cache.KeyValueStore;
+import com.fundoonotes.dto.request.ResetPasswordRequestDto;
+import com.fundoonotes.dto.response.MessageResponseDto;
+import com.fundoonotes.exception.BadRequestException;
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
+    private static final String VERIFY_PREFIX = "verify:";
+    private static final String OTP_PREFIX = "reset-otp:";
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenUtil tokenUtil;
+    private final KeyValueStore keyValueStore;
+
+    @Value("${fundoo.app-url}")
+    private String appUrl;
+
+    @Value("${fundoo.otp-expiry-minutes}")
+    private long otpExpiryMinutes;
 
     @Override
     public UserResponseDto register(UserRegisterRequestDto requestDto) {
@@ -39,6 +58,12 @@ public class UserServiceImpl implements UserService {
         user.setPassword(passwordEncoder.encode(requestDto.getPassword()));
         User savedUser = userRepository.save(user);
         log.info("User registered with id {}", savedUser.getId());
+
+        // Verification link that stays valid for 24 hours
+        String verificationToken = UUID.randomUUID().toString();
+        keyValueStore.save(VERIFY_PREFIX + verificationToken, String.valueOf(savedUser.getId()), Duration.ofHours(24));
+        String link = appUrl + "/api/users/verify?token=" + verificationToken;
+        log.info("Verification link for {}: {}", email, link);
         return mapToUserResponse(savedUser);
     }
 
@@ -61,6 +86,58 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(userId)
                 .map(this::mapToUserResponse)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
+    }
+
+    @Override
+    public MessageResponseDto verifyAccount(String verificationToken) {
+        String userId = keyValueStore.get(VERIFY_PREFIX + verificationToken)
+                .orElseThrow(() -> new BadRequestException("Verification link is invalid or has expired"));
+        User user = userRepository.findById(Long.valueOf(userId))
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        user.setVerified(true);
+        userRepository.save(user);
+        keyValueStore.delete(VERIFY_PREFIX + verificationToken);
+        log.info("User {} verified the account", user.getId());
+        return new MessageResponseDto("Account verified successfully");
+    }
+
+    @Override
+    public MessageResponseDto forgotPassword(String email) {
+        User user = userRepository.findByEmail(normalize(email))
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        // 6 digit OTP kept for a few minutes only
+        String otp = String.format("%06d", RANDOM.nextInt(1_000_000));
+        keyValueStore.save(OTP_PREFIX + user.getEmail(), otp, Duration.ofMinutes(otpExpiryMinutes));
+        log.info("Password reset OTP for {}: {}", user.getEmail(), otp);
+        return new MessageResponseDto("OTP sent to your email");
+    }
+
+    @Override
+    public MessageResponseDto resetPassword(ResetPasswordRequestDto requestDto) {
+        String email = normalize(requestDto.getEmail());
+        String savedOtp = keyValueStore.get(OTP_PREFIX + email).orElse(null);
+        if (savedOtp == null || !savedOtp.equals(requestDto.getOtp())) {
+            throw new BadRequestException("Invalid or expired OTP");
+        }
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        user.setPassword(passwordEncoder.encode(requestDto.getNewPassword()));
+        userRepository.save(user);
+        // An OTP works only once
+        keyValueStore.delete(OTP_PREFIX + email);
+        log.info("User {} reset the password", user.getId());
+        return new MessageResponseDto("Password reset successfully");
+    }
+
+    @Override
+    public MessageResponseDto logout(String authorizationHeader) {
+        Long userId = tokenUtil.getUserId(authorizationHeader);
+        // Block this token until it would have expired anyway
+        long remaining = tokenUtil.getRemainingMillis(authorizationHeader);
+        keyValueStore.save(TokenUtil.BLACKLIST_PREFIX + tokenUtil.stripBearer(authorizationHeader), "1",
+                Duration.ofMillis(Math.max(remaining, 1000)));
+        log.info("User {} logged out", userId);
+        return new MessageResponseDto("Logged out successfully");
     }
 
     private String normalize(String email) {

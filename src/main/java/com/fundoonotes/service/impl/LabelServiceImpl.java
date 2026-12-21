@@ -19,6 +19,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 
 @Slf4j
 @Service
@@ -31,6 +34,7 @@ public class LabelServiceImpl implements LabelService {
     private final UserRepository userRepository;
 
     @Override
+    @CacheEvict(value = "labels", key = "#userId")
     public LabelResponseDto createLabel(Long userId, LabelRequestDto requestDto) {
         String name = requestDto.getName().trim();
         if (labelRepository.existsByUserIdAndNameIgnoreCase(userId, name)) {
@@ -48,12 +52,15 @@ public class LabelServiceImpl implements LabelService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "labels", key = "#userId")
     public List<LabelResponseDto> getLabels(Long userId) {
         log.debug("Loading labels of user {} from the database", userId);
         return labelRepository.findByUserIdOrderByNameAsc(userId).stream().map(this::toResponse).toList();
     }
 
     @Override
+    // A renamed label also changes the cached notes that show it
+    @Caching(evict = {@CacheEvict(value = "labels", key = "#userId"), @CacheEvict(value = "notes", key = "#userId")})
     public LabelResponseDto updateLabel(Long userId, Long labelId, LabelRequestDto requestDto) {
         Label label = findLabel(userId, labelId);
         String name = requestDto.getName().trim();
@@ -66,6 +73,7 @@ public class LabelServiceImpl implements LabelService {
     }
 
     @Override
+    @Caching(evict = {@CacheEvict(value = "labels", key = "#userId"), @CacheEvict(value = "notes", key = "#userId")})
     public void deleteLabel(Long userId, Long labelId) {
         Label label = findLabel(userId, labelId);
         // Take the label off every note first

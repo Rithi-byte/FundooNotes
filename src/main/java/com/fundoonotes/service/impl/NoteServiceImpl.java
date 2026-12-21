@@ -20,6 +20,8 @@ import com.fundoonotes.entity.Label;
 import com.fundoonotes.exception.LabelNotFoundException;
 import com.fundoonotes.repository.LabelRepository;
 import com.fundoonotes.dto.request.ReminderRequestDto;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 
 // Business rules for notes. Every method works only on the notes of the given user
 @Slf4j
@@ -33,6 +35,7 @@ public class NoteServiceImpl implements NoteService {
     private final LabelRepository labelRepository;
 
     @Override
+    @CacheEvict(value = "notes", key = "#userId")      // the cached list is now old
     public NoteResponseDto createNote(Long userId, NoteRequestDto requestDto) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
@@ -46,6 +49,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "notes", key = "#userId")       // next call comes from the cache
     public List<NoteResponseDto> getAllNotes(Long userId) {
         log.debug("Loading notes of user {} from the database", userId);
         return toResponses(noteRepository.findByUserIdAndArchivedFalseAndTrashedFalseOrderByPinnedDescUpdatedAtDesc(userId));
@@ -58,6 +62,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(value = "notes", key = "#userId")
     public NoteResponseDto updateNote(Long userId, Long noteId, NoteRequestDto requestDto) {
         Note note = findNote(userId, noteId);
         if (note.isTrashed()) {
@@ -69,6 +74,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(value = "notes", key = "#userId")
     public void deleteNote(Long userId, Long noteId) {
         Note note = findNote(userId, noteId);
         // Like Google Keep: a note is deleted forever only from the trash
@@ -81,6 +87,7 @@ public class NoteServiceImpl implements NoteService {
 
     // Pin or unpin. A pinned note is shown first
     @Override
+    @CacheEvict(value = "notes", key = "#userId")
     public NoteResponseDto pinNote(Long userId, Long noteId) {
         Note note = findActiveOrArchived(userId, noteId);
         note.setPinned(!note.isPinned());
@@ -94,6 +101,7 @@ public class NoteServiceImpl implements NoteService {
 
     // Archive or unarchive
     @Override
+    @CacheEvict(value = "notes", key = "#userId")
     public NoteResponseDto archiveNote(Long userId, Long noteId) {
         Note note = findActiveOrArchived(userId, noteId);
         note.setArchived(!note.isArchived());
@@ -105,6 +113,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(value = "notes", key = "#userId")
     public NoteResponseDto trashNote(Long userId, Long noteId) {
         Note note = findNote(userId, noteId);
         if (note.isTrashed()) {
@@ -117,6 +126,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(value = "notes", key = "#userId")
     public NoteResponseDto restoreNote(Long userId, Long noteId) {
         Note note = findNote(userId, noteId);
         if (!note.isTrashed()) {
@@ -140,6 +150,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(value = "notes", key = "#userId")
     public NoteResponseDto addLabel(Long userId, Long noteId, Long labelId) {
         Note note = findNote(userId, noteId);
         note.getLabels().add(findLabel(userId, labelId));
@@ -148,6 +159,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(value = "notes", key = "#userId")
     public NoteResponseDto removeLabel(Long userId, Long noteId, Long labelId) {
         Note note = findNote(userId, noteId);
         Label label = findLabel(userId, labelId);
@@ -168,6 +180,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(value = "notes", key = "#userId")
     public NoteResponseDto setReminder(Long userId, Long noteId, ReminderRequestDto requestDto) {
         Note note = findNote(userId, noteId);
         if (note.isTrashed()) {
@@ -180,6 +193,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(value = "notes", key = "#userId")
     public NoteResponseDto removeReminder(Long userId, Long noteId) {
         Note note = findNote(userId, noteId);
         note.setReminder(null);

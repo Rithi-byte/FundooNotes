@@ -1,0 +1,10 @@
+# Use Redis: run with --spring.profiles.active=dev,redis (Redis must be running on REDIS_HOST:REDIS_PORT)
+spring:
+  cache:
+    type: redis
+    redis:
+      # cached notes and labels are dropped after 10 minutes
+      time-to-live: 10m
+
+fundoo:
+  store: redis

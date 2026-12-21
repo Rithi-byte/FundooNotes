@@ -6,12 +6,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.util.List;
+import java.io.Serializable;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class NoteResponseDto {
+public class NoteResponseDto implements Serializable {      // Serializable so it can be cached in Redis
     private Long id;
     private String title;
     private String description;
