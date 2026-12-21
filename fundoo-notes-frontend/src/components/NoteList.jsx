@@ -1,13 +1,13 @@
 import NoteCard from './NoteCard';
 
 // Pinned notes in their own group on top, like Google Keep
-function NoteList({ notes, mode, actions, emptyText }) {
+function NoteList({ notes, mode, labels, actions, emptyText }) {
   if (!notes.length) {
     return <p className="empty">{emptyText}</p>;
   }
   const pinned = mode === 'active' ? notes.filter((note) => note.pinned) : [];
   const others = mode === 'active' ? notes.filter((note) => !note.pinned) : notes;
-  const card = (note) => <NoteCard key={note.id} note={note} mode={mode} actions={actions} />;
+  const card = (note) => <NoteCard key={note.id} note={note} mode={mode} labels={labels} actions={actions} />;
 
   return (
     <>

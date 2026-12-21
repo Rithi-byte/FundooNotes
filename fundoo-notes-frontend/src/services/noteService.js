@@ -24,3 +24,15 @@ export const getTrashedNotes = () => apiClient.get('/api/notes/trash');
 export const restoreNote = (noteId) => apiClient.patch(`/api/notes/${noteId}/restore`);
 
 export const deleteForever = (noteId) => apiClient.delete(`/api/notes/${noteId}`);
+
+export const searchNotes = (keyword) => apiClient.get('/api/notes/search', { params: { keyword } });
+
+export const getReminderNotes = () => apiClient.get('/api/notes/reminders');
+
+export const setReminder = (noteId, reminder) => apiClient.patch(`/api/notes/${noteId}/reminder`, { reminder });
+
+export const removeReminder = (noteId) => apiClient.delete(`/api/notes/${noteId}/reminder`);
+
+export const addLabelToNote = (noteId, labelId) => apiClient.post(`/api/notes/${noteId}/labels/${labelId}`);
+
+export const removeLabelFromNote = (noteId, labelId) => apiClient.delete(`/api/notes/${noteId}/labels/${labelId}`);
